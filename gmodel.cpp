@@ -3,6 +3,8 @@
 
 using std::endl;
 
+static const unsigned int GRID_SIZE = 15 * 15;
+
 GModel::GModel() : m_ready(true), m_first(USER), m_game(CreateGomoku())
 {
   connect(this, &QThread::finished, this, &GModel::handleAiResult);
@@ -19,8 +21,8 @@ bool GModel::start(bool first)
   m_first = first;
   if (first == AI)
   {
-    int x, y;
-    m_game->hint(x, y);
+    uint8_t x, y;
+    m_game->hint(m_ai_level, x, y);
     doMoveImpl(x, y);
   }
 
@@ -73,9 +75,9 @@ bool GModel::read(std::istream& stream)
   if (!isReady())
     return true;
 
-  unsigned level;
-  stream >> level;
-  if (level > m_game->getMaxAiLevel())
+  //unsigned level;
+  stream >> m_ai_level;
+  if (m_ai_level > m_game->getMaxAiLevel())
     return false;
 
   bool first;
@@ -85,7 +87,7 @@ bool GModel::read(std::istream& stream)
 
   size_t size;
   stream >> size;
-  if (size > G_CELL_COUNT)
+  if (size > GRID_SIZE)
     return false;
 
   int x, y;
@@ -100,7 +102,7 @@ bool GModel::read(std::istream& stream)
 
   if (restoreGame(moves[first], moves[!first]))
   {
-    m_game->setAiLevel(level);
+    //m_game->setAiLevel(m_ai_level);
     clear();
     m_first = first;
     m_points[m_first] = std::move(moves[m_first]);
@@ -124,14 +126,15 @@ bool GModel::read(std::istream& stream)
 
 unsigned GModel::getLevel()
 {
-  return m_game->getAiLevel();
+  return /*m_game->getAiLevel()*/m_ai_level;
 }
 
 bool GModel::setLevel(unsigned level)
 {
-  if (!isReady())
-    return false;
-  m_game->setAiLevel(level);
+  m_ai_level = level;
+//  if (!isReady())
+//    return false;
+//  m_game->setAiLevel(level);
   return true;
 }
 
@@ -162,8 +165,11 @@ bool GModel::undo()
   getLine5Moves(line5);
 
   Cell cell;
-  if (!m_game->undo(cell.col, cell.row))
+  uint8_t x, y;
+  if (!m_game->undo(x, y))
     return false;
+  cell.col = x;
+  cell.row = y;
   updateMove(cell, GCellData::CLEAR);
 
   bool player = lastMovePlayer();
@@ -301,7 +307,10 @@ bool GModel::hintImpl()
 
 void GModel::run()
 {
-  m_game->hint(m_ai_x, m_ai_y);
+  uint8_t x, y;
+  m_game->hint(m_ai_level, x, y);
+  m_ai_x = x;
+  m_ai_y = y;
 }
 
 void GModel::handleAiResult()

@@ -1,5 +1,6 @@
 #include "gslider.h"
 #include <QPainter>
+#include <QPainterPath>
 #include <QMouseEvent>
 
 void GSlider::paintEvent(QPaintEvent* /*event*/)

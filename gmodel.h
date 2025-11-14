@@ -64,6 +64,8 @@ protected:
 
   int m_ai_x, m_ai_y;
 
+  GaiLevel m_ai_level;
+
   GMoveList m_undo_stack;
 
   void setReady(bool ready)

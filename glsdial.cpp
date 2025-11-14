@@ -9,7 +9,7 @@ extern QColor gridColor, grayColor;
 GSave::GSave(QWidget* parent) : QGroupBox(parent), gameView(0)
 {
   QGridLayout* lo = new QGridLayout(this);
-  lo->setMargin(3);
+  //lo->setMargin(3);
 
   QString groupBoxStyle =
     "QGroupBox { margin-top: 0.6em; padding: 0.1em; border: 1px solid palette(dark); border-radius: 0.2em } "
@@ -39,7 +39,7 @@ GLoadSaveDialog::GLoadSaveDialog(QWidget* parent) :
 
   swidget = new QWidget;
   slayout = new QVBoxLayout(swidget);
-  slayout->setMargin(0);
+  //slayout->setMargin(0);
 
   QScrollArea* sa = new QScrollArea;
   sa->setWidget(swidget);
